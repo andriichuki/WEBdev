@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Погода через OpenWeatherMap</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 15px; background: #f4f6f8; }
+    main { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px #0001; }
+    input, button { padding: 10px; margin: 6px 4px 6px 0; }
+    #weather { margin-top: 20px; padding: 15px; border-radius: 8px; background: #e9f4ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Погода</h1>
+    <p>Введіть місто та API-ключ OpenWeatherMap.</p>
+    <label for="city">Місто:</label>
+    <input id="city" value="Kyiv" placeholder="Наприклад, Kyiv">
+    <label for="apiKey">API key:</label>
+    <input id="apiKey" placeholder="Вставте API key" autocomplete="off">
+    <button id="getWeather">Отримати погоду</button>
+    <div id="weather" aria-live="polite">Дані про погоду з'являться тут.</div>
+  </main>
+  <script>
+    const button = document.getElementById('getWeather');
+    const output = document.getElementById('weather');
+
+    button.addEventListener('click', async () => {
+      const city = document.getElementById('city').value.trim();
+      const apiKey = document.getElementById('apiKey').value.trim();
+
+      if (!city || !apiKey) {
+        output.textContent = 'Будь ласка, введіть місто та API-ключ.';
+        return;
+      }
+
+      output.textContent = 'Завантаження даних...';
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${encodeURIComponent(apiKey)}&units=metric&lang=uk`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Не вдалося отримати дані');
+
+        const temperature = data.main.temp;
+        const humidity = data.main.humidity;
+        const windSpeed = data.wind.speed;
+        const description = data.weather?.[0]?.description || '—';
+
+        output.innerHTML = `
+          <h2>${data.name}</h2>
+          <p>Опис: ${description}</p>
+          <p>Температура: ${temperature} °C</p>
+          <p>Вологість: ${humidity}%</p>
+          <p>Швидкість вітру: ${windSpeed} м/с</p>
+        `;
+      } catch (error) {
+        output.textContent = `Помилка: ${error.message}. Перевірте назву міста та API-ключ.`;
+      }
+    });
+  </script>
+</body>
+</html>
